@@ -1,0 +1,30 @@
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f3f4f6; /* Soft modern gray background */
+  color: #1f2937;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Make all buttons feel satisfying to click */
+button {
+  transition: all 0.2s ease-in-out;
+}
+button:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Beautiful focus rings for inputs */
+input:focus {
+  outline: none;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
