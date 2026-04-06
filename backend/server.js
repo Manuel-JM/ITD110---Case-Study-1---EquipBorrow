@@ -38,12 +38,15 @@ const Borrowing = mongoose.model('Borrowing', borrowingSchema);
 
 // --- API ROUTES ---
 
-// SEED ROUTE (With your local image links!)
+// SEED ROUTE
 app.get('/api/seed', async (req, res) => {
   const initialEquipment = [
     { equipmentId: "EQ-001", name: "Wacom Intuos Pro Drawing Tablet", imageUrl: "/wacom.jpg", category: "Digital Art", totalQuantity: 5, availableQuantity: 5 },
     { equipmentId: "EQ-002", name: "ASUS TUF A16 Gaming Laptop", imageUrl: "/laptop.png", category: "Computers", totalQuantity: 3, availableQuantity: 3 },
-    { equipmentId: "EQ-003", name: "Canon EOS 90D DSLR Camera", imageUrl: "/camera.jpg", category: "Photography", totalQuantity: 2, availableQuantity: 2 }
+    { equipmentId: "EQ-003", name: "Canon EOS 90D DSLR Camera", imageUrl: "/camera.jpg", category: "Photography", totalQuantity: 2, availableQuantity: 2 },
+    { equipmentId: "EQ-004", name: "Logitech MX Master 3S Mouse", imageUrl: "/mouse.jpg", category: "Peripherals", totalQuantity: 10, availableQuantity: 10 },
+    { equipmentId: "EQ-005", name: "Keychron K2 Mechanical Keyboard", imageUrl: "/keyboard.jpg", category: "Peripherals", totalQuantity: 8, availableQuantity: 8 },
+    { equipmentId: "EQ-006", name: "Apple 96W USB-C Power Adapter", imageUrl: "/charger.jpg", category: "Accessories", totalQuantity: 15, availableQuantity: 15 }
   ];
   try {
     await Equipment.deleteMany({});
@@ -98,16 +101,14 @@ app.put('/api/return/:id', async (req, res) => {
   }
 });
 
-// UNDO RETURN (Failsafe Edit Function)
+// UNDO RETURN 
 app.put('/api/undo-return/:id', async (req, res) => {
   const borrowing = await Borrowing.findById(req.params.id);
   
   if (borrowing && borrowing.status === 'Returned') {
-    // 1. Change status back to Borrowed
     borrowing.status = 'Borrowed';
     await borrowing.save();
     
-    // 2. Subtract 1 back out of the available inventory
     const equipment = await Equipment.findOne({ equipmentId: borrowing.equipmentId });
     equipment.availableQuantity -= 1;
     await equipment.save();

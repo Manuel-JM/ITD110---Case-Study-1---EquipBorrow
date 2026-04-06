@@ -1,30 +1,83 @@
+/* LIGHT MODE COLORS */
+:root {
+  --bg-main: #ffffff; /* Clean white base for maximum blob contrast */
+  --bg-card: #ffffff;
+  --nav-bg: #ffffff;
+  --text-main: #1f2937;
+  --text-muted: #6b7280;
+  --border-color: #e5e7eb;
+  --accent-primary: #4f46e5;
+  --input-bg: #ffffff;
+  /* Light soft blue and gold blob colors, fading to transparent white */
+  --blob-light-1: #60a5fa20; /* Muted blue */
+  --blob-light-2: #fbbf2420; /* Muted gold */
+}
+
+/* DARK MODE COLORS */
+[data-theme='dark'] {
+  --bg-main: #0f172a;
+  --bg-card: #1e293b;
+  --nav-bg: #1e293b;
+  --text-main: #f8fafc;
+  --text-muted: #cbd5e1;
+  --border-color: #334155;
+  --accent-primary: #6366f1;
+  --input-bg: #0f172a;
+  /* Dark deep blue and gold blob colors, fading to transparent dark blue */
+  --blob-dark-1: #1e40af80; /* Deep blue */
+  --blob-dark-2: #ca8a0480; /* Deep gold */
+}
+
 body {
   margin: 0;
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  background-color: #f3f4f6; /* Soft modern gray background */
-  color: #1f2937;
+  color: var(--text-main);
+  transition: background-color 0.3s ease, color 0.3s ease; 
+  background-attachment: fixed; /* Keep blobs positioned relative to the screen, not scrolled with content */
+  position: relative;
+  overflow-x: hidden; /* Prevent blobs from potentially causing horizontal scroll */
 }
 
-* {
-  box-sizing: border-box;
+/* THE MAGIC BLOB BACKGROUND (fading into the correct background color in both modes) */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  background-color: var(--bg-main); /* Base color in either mode */
+  /* Combine layered fading radial gradients to simulate soft blobs and add color spread */
+  background-image: 
+    radial-gradient(circle at 10% 20%, var(--blob-light-1) 0%, transparent 70%),
+    radial-gradient(circle at 80% 90%, var(--blob-light-2) 0%, transparent 70%);
+  
+  /* Apply dark blobs specifically when in dark mode */
+  [data-theme='dark'] & {
+    background-image: 
+      radial-gradient(circle at 10% 20%, var(--blob-dark-1) 0%, transparent 70%),
+      radial-gradient(circle at 80% 90%, var(--blob-dark-2) 0%, transparent 70%);
+  }
 }
 
-/* Make all buttons feel satisfying to click */
-button {
-  transition: all 0.2s ease-in-out;
-}
+* { box-sizing: border-box; }
+
+button { transition: all 0.2s ease-in-out; }
 button:hover:not(:disabled) {
   opacity: 0.9;
   transform: translateY(-2px);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
 }
-button:active:not(:disabled) {
-  transform: translateY(0);
-}
+button:active:not(:disabled) { transform: translateY(0); }
 
-/* Beautiful focus rings for inputs */
+input {
+  background-color: var(--input-bg);
+  color: var(--text-main);
+  transition: all 0.3s ease;
+}
 input:focus {
   outline: none;
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
 }
