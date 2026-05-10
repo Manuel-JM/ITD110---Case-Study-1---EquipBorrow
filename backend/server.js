@@ -119,9 +119,30 @@ app.put('/api/undo-return/:id', async (req, res) => {
   }
 });
 
+// 🔥 SMART DELETE ROUTE (Fixes Inventory on Delete)
 app.delete('/api/borrowings/:id', async (req, res) => {
-  await Borrowing.findByIdAndDelete(req.params.id);
-  res.json({ message: 'Record deleted' });
+  try {
+    const borrowing = await Borrowing.findById(req.params.id);
+    
+    if (borrowing) {
+      // If the item was still marked as "Borrowed", give the stock back!
+      if (borrowing.status === 'Borrowed') {
+        const equipment = await Equipment.findOne({ equipmentId: borrowing.equipmentId });
+        if (equipment) {
+          equipment.availableQuantity += 1;
+          await equipment.save();
+        }
+      }
+      
+      // Delete the record from the database
+      await Borrowing.findByIdAndDelete(req.params.id);
+      res.json({ message: 'Record deleted and inventory updated' });
+    } else {
+      res.status(404).json({ error: 'Record not found' });
+    }
+  } catch (error) {
+    res.status(500).json({ error: 'Server error during deletion' });
+  }
 });
 
 app.get('/api/backup', async (req, res) => {
