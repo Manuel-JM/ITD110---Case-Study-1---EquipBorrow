@@ -63,13 +63,16 @@ app.get('/api/equipment', async (req, res) => {
 });
 
 app.post('/api/borrow', async (req, res) => {
-  const { studentName, studentId, email, equipmentId, returnDate } = req.body;
+  // 🐛 FIX 1: We added 'borrowDate' to this list so the backend grabs it!
+  const { studentName, studentId, email, equipmentId, borrowDate, returnDate } = req.body;
   const equipment = await Equipment.findOne({ equipmentId });
   
   if (equipment && equipment.availableQuantity > 0) {
     const newBorrowing = new Borrowing({ 
       studentName, studentId, email, equipmentId, 
-      equipmentName: equipment.name, returnDate 
+      equipmentName: equipment.name, 
+      borrowDate, // 🐛 FIX 2: We tell the database to actually save it here!
+      returnDate 
     });
     await newBorrowing.save();
     

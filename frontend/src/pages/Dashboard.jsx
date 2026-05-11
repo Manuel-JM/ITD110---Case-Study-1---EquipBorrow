@@ -81,7 +81,12 @@ export default function Dashboard() {
             </tr>
           </thead>
           <tbody>
-            {Array.isArray(borrowings) && borrowings.length > 0 ? borrowings.map((b) => (
+            {Array.isArray(borrowings) && borrowings.length > 0 ? borrowings.map((b) => {
+              
+              // 🐛 THE OVERDUE LOGIC: Check if it's currently borrowed AND past today's date
+              const isOverdue = b.status === 'Borrowed' && new Date(b.returnDate) < new Date();
+
+              return (
               <tr key={b._id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                 <td style={{ padding: '15px 25px' }}>
                   <div style={{ fontWeight: 'bold', color: 'var(--text-main)' }}>{b.studentName}</div>
@@ -96,14 +101,14 @@ export default function Dashboard() {
                 <td style={{ padding: '15px 25px' }}>
                   <span style={{ 
                     padding: '6px 12px', borderRadius: '50px', fontSize: '0.85rem', fontWeight: 'bold',
-                    backgroundColor: b.status === 'Returned' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.2)', 
-                    color: b.status === 'Returned' ? '#10b981' : '#f59e0b' 
+                    // Dynamic background and text color based on status!
+                    backgroundColor: b.status === 'Returned' ? 'rgba(16, 185, 129, 0.2)' : isOverdue ? 'rgba(239, 68, 68, 0.2)' : 'rgba(245, 158, 11, 0.2)', 
+                    color: b.status === 'Returned' ? '#10b981' : isOverdue ? '#ef4444' : '#f59e0b' 
                   }}>
-                    {b.status}
+                    {/* Display 'Overdue!' if late, otherwise show the normal status */}
+                    {isOverdue ? 'Overdue' : b.status}
                   </span>
                 </td>
-                
-                {/* THE FIXED ACTIONS COLUMN */}
                 <td style={{ padding: '15px 25px' }}>
                   <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', flexWrap: 'nowrap' }}>
                     {b.status === 'Borrowed' ? (
@@ -114,9 +119,8 @@ export default function Dashboard() {
                     <button onClick={() => handleDelete(b._id)} style={{ whiteSpace: 'nowrap', padding: '8px 15px', backgroundColor: '#ef4444', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85rem' }}>🗑 Delete</button>
                   </div>
                 </td>
-
               </tr>
-            )) : <tr><td colSpan="5" style={{textAlign: 'center', padding: '40px', color: 'var(--text-muted)', fontSize: '1.1rem'}}>No borrowing records found.</td></tr>}
+            )}) : <tr><td colSpan="5" style={{textAlign: 'center', padding: '40px', color: 'var(--text-muted)', fontSize: '1.1rem'}}>No borrowing records found.</td></tr>}
           </tbody>
         </table>
       </div>
